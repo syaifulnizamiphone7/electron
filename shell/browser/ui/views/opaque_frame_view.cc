@@ -181,6 +181,9 @@ void OpaqueFrameView::Layout(PassKey) {
   if (!window()->IsWindowControlsOverlayEnabled())
     return;
 
+  if (window()->IsFullscreen()) {
+  }
+
   // Reset all our data so that everything is invisible.
   TopAreaPadding top_area_padding = GetTopAreaPadding();
   available_space_leading_x_ = top_area_padding.leading;
@@ -401,7 +404,7 @@ void OpaqueFrameView::ConfigureButton(views::FrameButton button_id,
                                       ButtonAlignment alignment) {
   switch (button_id) {
     case views::FrameButton::kMinimize: {
-      bool can_minimize = true;  // delegate_->CanMinimize();
+      bool can_minimize = window()->IsMinimizable();
       if (can_minimize) {
         minimize_button_->SetVisible(true);
         SetBoundsForButton(button_id, minimize_button_, alignment);
@@ -411,7 +414,7 @@ void OpaqueFrameView::ConfigureButton(views::FrameButton button_id,
       break;
     }
     case views::FrameButton::kMaximize: {
-      bool can_maximize = true;  // delegate_->CanMaximize();
+      bool can_maximize = window()->IsMaximizable();
       if (can_maximize) {
         // When the window is restored, we show a maximized button; otherwise,
         // we show a restore button.
@@ -430,8 +433,13 @@ void OpaqueFrameView::ConfigureButton(views::FrameButton button_id,
       break;
     }
     case views::FrameButton::kClose: {
-      close_button_->SetVisible(true);
-      SetBoundsForButton(button_id, close_button_, alignment);
+      bool can_close = window()->IsCloseable();
+      if (can_close) {
+        close_button_->SetVisible(true);
+        SetBoundsForButton(button_id, close_button_, alignment);
+      } else {
+        HideButton(button_id);
+      }
       break;
     }
   }
